@@ -7,6 +7,64 @@ Avaliação prática de Organização de Computadores.
 Simulador de cache em Python 3, sem dependências externas. Todos os parâmetros
 são passados na linha de comando; nenhuma configuração exige editar o código.
 
+O enunciado completo está em [`docs/ATIVIDADE.pdf`](docs/ATIVIDADE.pdf). O
+funcionamento interno do simulador (divisão do endereço, LRU, políticas de
+escrita e classificação das faltas, com exemplos dos gabaritos) está em
+[`docs/funcionamento.md`](docs/funcionamento.md). O relatório é
+[`docs/relatorio/relatorio.md`](docs/relatorio/relatorio.md).
+
+## Início rápido
+
+Requer apenas Python 3 (testado com 3.13) e git. Na raiz do projeto:
+
+```sh
+python3 calibrar.py                 # 1. C1–C4 idênticos aos gabaritos
+python3 -m unittest discover        # 2. 60 testes
+python3 experimentos.py --repetir   # 3. 36 casos de E1–E6 e do desafio
+python3 tabelas.py                  # 4. tabelas a partir dos resultados
+python3 montar_relatorio.py         # 5. relatório com tabelas e comandos
+python3 auditar.py                  # 6. tudo de novo num clone limpo, comparado
+```
+
+## Estrutura do repositório
+
+```
+simulador.py              linha de comando do simulador
+parametros.py             validação, conjuntos, bits e divisão do endereço
+traco.py                  leitura e validação do arquivo de traço
+simulacao.py              laço principal e montagem do resumo
+cache.py                  vias, LRU, write-back/write-through e classificador de faltas
+formatacao.py             texto da saída no formato dos gabaritos
+
+calibrar.py               calibração C1–C4 com comparação byte a byte
+experimentos.py           runner dos 33 casos de E1–E6 e dos 3 do desafio
+tabelas.py                tabelas Markdown a partir de resumos.json
+montar_relatorio.py       relatório = template + tabelas + apêndice de comandos
+verificar_desafio.py      confere as três condições do desafio
+consultar_acessos.py      mostra acessos específicos de uma saída, para citar
+mapa_conjuntos.py         mostra quais blocos caem em cada conjunto
+auditar.py                auditoria de reprodutibilidade num clone limpo
+
+docs/ATIVIDADE.pdf        enunciado oficial
+docs/LEIAME.txt           instruções que vieram com os traços
+docs/funcionamento.md     como o simulador funciona por dentro
+docs/calibracao/          traços C1–C4 e gabaritos *_esperado.txt
+docs/experimentos/        traços E1–E6 (sem resposta)
+docs/desafio/             traço do desafio
+docs/relatorio/           folha de previsões, template e relatório gerado
+
+resultados/experimentos/  <caso>/saida.txt, <caso>/resumo.json, resumos.json,
+                          comandos.txt e o traço modificado do E3 em tracos/
+resultados/tabelas/       tabelas.md
+resultados/calibracao/    respostas da calibração (gerado, fora do git)
+
+tests/                    testes de contrato, semântica, calibração e ferramentas
+```
+
+Os nomes dos casos seguem `<experimento>_<variável>`: `E1_bloco_16`,
+`E3_vias_04`, `E3_vias_01_modificado`, `E5_laco_80_vias_02`, `E6_copia_WB`,
+`DESAFIO_vias_04`. A lista completa está em `resultados/experimentos/comandos.txt`.
+
 ## Uso
 
 ```sh
@@ -67,6 +125,84 @@ As saídas brutas ficam em `resultados/experimentos/<caso>/saida.txt`, os resumo
 `resultados/experimentos/<caso>/resumo.json` e os comandos exatos em
 `resultados/experimentos/comandos.txt`. A tabela do E2 traz a coluna derivada
 "Bytes lidos por byte usado": bytes lidos da memória ÷ (acessos × 4 B).
+
+O runner se recusa a executar se `docs/relatorio/folha-de-previsoes.md` não
+estiver versionada no git ou se a calibração falhar. O traço modificado do E3
+(segundo vetor em +128 B) é gerado pelo runner em
+`resultados/experimentos/tracos/`, sem alterar o traço oficial.
+
+### Editando o relatório
+
+O texto do relatório fica em `docs/relatorio/relatorio.template.md`. As tabelas
+entram nos marcadores `{{TABELA_...}}` e o apêndice de comandos em
+`{{APENDICE_COMANDOS}}`. Depois de editar o template, rode
+`python3 montar_relatorio.py`. Não edite `docs/relatorio/relatorio.md` à mão:
+a próxima geração sobrescreve a edição e a auditoria acusa a diferença.
+
+## Auditoria de reprodutibilidade
+
+```sh
+python3 auditar.py            # audita o commit atual (HEAD)
+python3 auditar.py --manter   # mantém o clone temporário para inspeção
+```
+
+Audita só o que está commitado. O script clona o repositório num diretório
+temporário, apaga `resultados/` e `docs/relatorio/relatorio.md` e refaz tudo. Depois confere:
+
+1. calibração C1–C4 com diff vazio, no início e de novo no fim;
+2. os 36 casos executados duas vezes com saída idêntica, com saída bruta, JSON
+   e comando registrados;
+3. saídas, JSON, comandos, tabelas e relatório regenerados idênticos aos
+   versionados (qualquer número editado à mão aparece como diferença);
+4. as tabelas do relatório iguais às geradas dos JSON;
+5. o apêndice com os comandos exatos de calibração, dos 36 casos e da geração;
+6. os três autores no README, no `simulador.py` e no relatório;
+7. Previsão, Medição, Justificativa e Conciliação, nessa ordem, em E1–E6 e no
+   desafio;
+8. a folha de previsões commitada antes do primeiro commit com resultados;
+9. o desafio aprovado e a suíte de testes passando.
+
+Termina com código 0 só se todos os itens passarem. Avisos (como uma tag citada
+que não existe) não reprovam, mas aparecem na saída.
+
+## Demonstração na defesa
+
+Os quatro traços de calibração são executados na frente do professor. Roteiro
+sugerido, da raiz do projeto:
+
+```sh
+python3 calibrar.py                                   # 4/4 idênticos byte a byte
+
+# C1 por dentro: divisão do endereço e expulsão no mesmo índice
+python3 simulador.py --traco docs/calibracao/C1_mapeamento_direto.txt \
+  --capacidade 128 --bloco 16 --vias 1 --escrita WB
+
+# C2: o acesso 4 expulsa 0x10000020 (LRU); FIFO expulsaria 0x10000000
+python3 simulador.py --traco docs/calibracao/C2_associativa_LRU.txt \
+  --capacidade 64 --bloco 16 --vias 2 --escrita WB
+
+# C3 nas duas políticas: mesmos acertos, tráfego de escrita diferente
+python3 simulador.py --traco docs/calibracao/C3_escrita.txt \
+  --capacidade 64 --bloco 16 --vias 1 --escrita WB
+python3 simulador.py --traco docs/calibracao/C3_escrita.txt \
+  --capacidade 64 --bloco 16 --vias 1 --escrita WT
+
+# C4: conflito no acesso 3, capacidade nos acessos 8 e 9
+python3 simulador.py --traco docs/calibracao/C4_classificacao.txt \
+  --capacidade 64 --bloco 16 --vias 1 --escrita WB
+
+# Parâmetro impossível é recusado (mais vias do que blocos)
+python3 simulador.py --traco docs/calibracao/C1_mapeamento_direto.txt \
+  --capacidade 128 --bloco 16 --vias 16 --escrita WB
+
+# Desafio e um experimento qualquer, com acessos citados no relatório
+python3 verificar_desafio.py
+python3 consultar_acessos.py E2_bloco_16 2 9 18 25
+python3 mapa_conjuntos.py --caso E2_bloco_16 --disputados
+```
+
+O que cada regra faz no código, com o acesso do gabarito que a comprova, está
+em [`docs/funcionamento.md`](docs/funcionamento.md).
 
 ## Ferramentas de análise
 

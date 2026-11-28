@@ -18,8 +18,20 @@ da nota está em medir e explicar o efeito de cada decisão de projeto, não no 
   `parametros.py`, `traco.py`, `cache.py`, `simulacao.py` e `formatacao.py`.
 - `docs/calibracao/` (C1–C4 com gabaritos) e `docs/experimentos/` (E1–E6) estão no repositório.
 - Os quatro gabaritos de calibração são reproduzidos byte a byte e cobertos por testes de ouro
-  (`python3 -m unittest discover -v`).
-- Experimentos E1–E6, desafio, folha de previsões e relatório ainda pendentes.
+  (`python3 -m unittest discover -v`, 60 testes).
+- Folha de previsões versionada em `docs/relatorio/folha-de-previsoes.md` (commit `4c02be0`)
+  antes do primeiro commit com resultados.
+- Runner (`experimentos.py`) executa os 33 casos de E1–E6 e os 3 do desafio; saídas brutas,
+  resumos JSON e comandos em `resultados/experimentos/`.
+- Desafio em `docs/desafio/traco_desafio.txt`, aprovado por `verificar_desafio.py`.
+- Ferramentas de análise: `tabelas.py`, `consultar_acessos.py`, `mapa_conjuntos.py`.
+- Relatório gerado de `docs/relatorio/relatorio.template.md` por `montar_relatorio.py`, com
+  tabelas e apêndice de comandos injetados; o rascunho assistido de E1–E6 e do desafio está
+  escrito e aguarda a revisão humana (issues #11–#16).
+- `auditar.py` reproduz tudo num clone limpo e compara com o versionado.
+- Funcionamento interno documentado em `docs/funcionamento.md`.
+- Pendente: revisão humana do texto do relatório, tag `previsoes-v1` (citada no relatório e na
+  folha, ainda não criada) e auditoria final depois da revisão.
 
 ## Entregáveis
 
@@ -163,3 +175,8 @@ prefetch, escrita sem alocação, interface gráfica e animações.
 - Toda tabela do relatório deve ser reproduzível por um comando documentado.
 - Preservar as regras acima ao refatorar; a calibração é o teste de regressão.
 - Relatório, tabelas e justificativas em português.
+- Editar o texto do relatório só em `docs/relatorio/relatorio.template.md` e regenerar com
+  `python3 montar_relatorio.py`; nunca editar `relatorio.md` à mão.
+- Citar acessos com `consultar_acessos.py` e conferir disputas de conjunto com
+  `mapa_conjuntos.py`, em vez de copiar linhas de memória.
+- Antes de entregar, commitar e rodar `python3 auditar.py`; ele precisa terminar com código 0.

@@ -349,6 +349,8 @@ Previsão e medição coincidem (0/0/90). Sem divergência.
 - **Resumos:** `resultados/experimentos/<caso>/resumo.json`.
 - **Comandos:** `resultados/experimentos/comandos.txt`.
 - **Traço do desafio:** `docs/desafio/traco_desafio.txt`.
+- **Funcionamento do simulador:** `docs/funcionamento.md` (divisão do endereço, LRU, políticas
+  de escrita e classificação das faltas, com os acessos dos gabaritos que comprovam cada regra).
 - **Folha de previsões:** `docs/relatorio/folha-de-previsoes.md`, commit `4c02be0`, tag
   `previsoes-v1`.
 - **Auditoria:** `python3 auditar.py` → clona o repositório num diretório temporário, apaga os
