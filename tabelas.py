@@ -15,6 +15,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from parametros import TAMANHO_PALAVRA
+
 
 RAIZ = Path(__file__).resolve().parent
 RESUMOS = RAIZ / "resultados" / "experimentos" / "resumos.json"
@@ -25,23 +27,46 @@ def formatar_taxa(valor):
     return f"{valor:.2f}%".replace(".", ",")
 
 
+def formatar_razao(valor):
+    return f"{valor:.2f}".replace(".", ",")
+
+
+def bytes_usados(item):
+    """Bytes que o programa realmente leu: cada acesso le uma palavra."""
+    return item["acessos"] * TAMANHO_PALAVRA
+
+
+def razao_trazidos_por_usado(item):
+    """Bytes trazidos da memoria para cada byte lido pelo programa."""
+    return item["bytes_lidos"] / bytes_usados(item)
+
+
 def carregar_resumos():
     dados = json.loads(RESUMOS.read_text(encoding="utf-8"))
     return {item["id"]: item for item in dados}
 
 
-def tabela_blocos(dados, experimento):
-    linhas = [
-        "| Bloco (B) | Acertos | Taxa de acerto | Compuls. | Conflito | Capac. | Bytes lidos |",
-        "|---:|---:|---:|---:|---:|---:|---:|",
-    ]
+def tabela_blocos(dados, experimento, derivada=False):
+    """Tabela de E1/E2; com derivada=True acrescenta bytes trazidos por byte usado."""
+    cabecalho = (
+        "| Bloco (B) | Acertos | Taxa de acerto | Compuls. | Conflito | Capac. "
+        "| Bytes lidos |"
+    )
+    separador = "|---:|---:|---:|---:|---:|---:|---:|"
+    if derivada:
+        cabecalho += " Bytes lidos por byte usado |"
+        separador += "---:|"
+    linhas = [cabecalho, separador]
     for bloco in (4, 8, 16, 32, 64):
         item = dados[f"{experimento}_bloco_{bloco:02d}"]
-        linhas.append(
+        linha = (
             f"| {bloco} | {item['acertos']} | {formatar_taxa(item['taxa_acerto'])} | "
             f"{item['compulsorias']} | {item['conflitos']} | {item['capacidades']} | "
             f"{item['bytes_lidos']} |"
         )
+        if derivada:
+            linha += f" {formatar_razao(razao_trazidos_por_usado(item))} |"
+        linhas.append(linha)
     return "\n".join(linhas)
 
 
@@ -101,7 +126,7 @@ def tabela_desafio(dados):
 def montar_tabelas(dados):
     blocos = [
         ("## E1 — varredura", tabela_blocos(dados, "E1")),
-        ("## E2 — registros", tabela_blocos(dados, "E2")),
+        ("## E2 — registros", tabela_blocos(dados, "E2", derivada=True)),
         ("## E3 — dois vetores", tabela_vias(dados, "E3", extra_modificado=True)),
         ("## E4 — varredura", tabela_vias(dados, "E4")),
         ("## E5 — laço de 80 palavras", tabela_vias(dados, "E5_laco_80")),
