@@ -20,6 +20,14 @@ python3 experimentos.py --repetir   # 33 casos de E1–E6 + 3 do desafio, cada u
 python3 tabelas.py                  # tabelas Markdown a partir dos JSON
 python3 montar_relatorio.py         # este relatório, com as tabelas injetadas
 python3 verificar_desafio.py        # confere as três condições do desafio
+python3 auditar.py                  # reproduz tudo num clone limpo e compara
+```
+
+Para citar a saída por acesso nas justificativas:
+
+```sh
+python3 consultar_acessos.py E2_bloco_16 2 9 18 25     # acessos pedidos, com cabeçalho
+python3 mapa_conjuntos.py --caso E2_bloco_16 --disputados  # blocos por conjunto
 ```
 
 As saídas brutas por acesso ficam em `resultados/experimentos/<caso>/saida.txt`, os resumos em
@@ -343,3 +351,8 @@ Previsão e medição coincidem (0/0/90). Sem divergência.
 - **Traço do desafio:** `docs/desafio/traco_desafio.txt`.
 - **Folha de previsões:** `docs/relatorio/folha-de-previsoes.md`, commit `4c02be0`, tag
   `previsoes-v1`.
+- **Auditoria:** `python3 auditar.py` → clona o repositório num diretório temporário, apaga os
+  resultados gerados, refaz calibração, 36 casos, tabelas e relatório, e confere que nada difere
+  do que está versionado.
+
+{{APENDICE_COMANDOS}}

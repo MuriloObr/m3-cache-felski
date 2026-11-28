@@ -20,6 +20,14 @@ python3 experimentos.py --repetir   # 33 casos de E1–E6 + 3 do desafio, cada u
 python3 tabelas.py                  # tabelas Markdown a partir dos JSON
 python3 montar_relatorio.py         # este relatório, com as tabelas injetadas
 python3 verificar_desafio.py        # confere as três condições do desafio
+python3 auditar.py                  # reproduz tudo num clone limpo e compara
+```
+
+Para citar a saída por acesso nas justificativas:
+
+```sh
+python3 consultar_acessos.py E2_bloco_16 2 9 18 25     # acessos pedidos, com cabeçalho
+python3 mapa_conjuntos.py --caso E2_bloco_16 --disputados  # blocos por conjunto
 ```
 
 As saídas brutas por acesso ficam em `resultados/experimentos/<caso>/saida.txt`, os resumos em
@@ -82,13 +90,13 @@ os 16 blocos distintos superam a capacidade.
 
 ### Medição
 
-| Bloco (B) | Acertos | Taxa de acerto | Compuls. | Conflito | Capac. | Bytes lidos |
-|---:|---:|---:|---:|---:|---:|---:|
-| 4 | 48 | 75,00% | 16 | 0 | 0 | 64 |
-| 8 | 48 | 75,00% | 16 | 0 | 0 | 128 |
-| 16 | 24 | 37,50% | 16 | 24 | 0 | 640 |
-| 32 | 0 | 0,00% | 16 | 0 | 48 | 2048 |
-| 64 | 0 | 0,00% | 16 | 0 | 48 | 4096 |
+| Bloco (B) | Acertos | Taxa de acerto | Compuls. | Conflito | Capac. | Bytes lidos | Bytes lidos por byte usado |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 48 | 75,00% | 16 | 0 | 0 | 64 | 0,25 |
+| 8 | 48 | 75,00% | 16 | 0 | 0 | 128 | 0,50 |
+| 16 | 24 | 37,50% | 16 | 24 | 0 | 640 | 2,50 |
+| 32 | 0 | 0,00% | 16 | 0 | 48 | 2048 | 8,00 |
+| 64 | 0 | 0,00% | 16 | 0 | 48 | 4096 | 16,00 |
 
 ### Justificativa
 
@@ -389,3 +397,76 @@ Previsão e medição coincidem (0/0/90). Sem divergência.
 - **Traço do desafio:** `docs/desafio/traco_desafio.txt`.
 - **Folha de previsões:** `docs/relatorio/folha-de-previsoes.md`, commit `4c02be0`, tag
   `previsoes-v1`.
+- **Auditoria:** `python3 auditar.py` → clona o repositório num diretório temporário, apaga os
+  resultados gerados, refaz calibração, 36 casos, tabelas e relatório, e confere que nada difere
+  do que está versionado.
+
+### Comandos exatos
+
+**Calibração.** `python3 calibrar.py` executa os comandos abaixo e compara cada saída, byte a byte, com `docs/calibracao/<traço>_esperado.txt` (o C3 junta WB e WT num só arquivo de resposta).
+
+```sh
+python3 simulador.py --traco docs/calibracao/C1_mapeamento_direto.txt --capacidade 128 --bloco 16 --vias 1 --escrita WB
+python3 simulador.py --traco docs/calibracao/C2_associativa_LRU.txt --capacidade 64 --bloco 16 --vias 2 --escrita WB
+python3 simulador.py --traco docs/calibracao/C3_escrita.txt --capacidade 64 --bloco 16 --vias 1 --escrita WB
+python3 simulador.py --traco docs/calibracao/C3_escrita.txt --capacidade 64 --bloco 16 --vias 1 --escrita WT
+python3 simulador.py --traco docs/calibracao/C4_classificacao.txt --capacidade 64 --bloco 16 --vias 1 --escrita WB
+```
+
+**Experimentos E1–E6 (33 casos) e desafio (3 casos).** `python3 experimentos.py --repetir` executa cada comando abaixo duas vezes, confere que as saídas são idênticas e grava a saída bruta indicada. O traço modificado do E3 é gerado pelo próprio runner antes da execução.
+
+```sh
+# E1
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 4 --vias 1 --escrita WB > resultados/experimentos/E1_bloco_04/saida.txt
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 8 --vias 1 --escrita WB > resultados/experimentos/E1_bloco_08/saida.txt
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/E1_bloco_16/saida.txt
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 32 --vias 1 --escrita WB > resultados/experimentos/E1_bloco_32/saida.txt
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 64 --vias 1 --escrita WB > resultados/experimentos/E1_bloco_64/saida.txt
+# E2
+python3 simulador.py --traco docs/experimentos/E2_registros.txt --capacidade 256 --bloco 4 --vias 1 --escrita WB > resultados/experimentos/E2_bloco_04/saida.txt
+python3 simulador.py --traco docs/experimentos/E2_registros.txt --capacidade 256 --bloco 8 --vias 1 --escrita WB > resultados/experimentos/E2_bloco_08/saida.txt
+python3 simulador.py --traco docs/experimentos/E2_registros.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/E2_bloco_16/saida.txt
+python3 simulador.py --traco docs/experimentos/E2_registros.txt --capacidade 256 --bloco 32 --vias 1 --escrita WB > resultados/experimentos/E2_bloco_32/saida.txt
+python3 simulador.py --traco docs/experimentos/E2_registros.txt --capacidade 256 --bloco 64 --vias 1 --escrita WB > resultados/experimentos/E2_bloco_64/saida.txt
+# E3
+python3 simulador.py --traco docs/experimentos/E3_dois_vetores.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/E3_vias_01/saida.txt
+python3 simulador.py --traco docs/experimentos/E3_dois_vetores.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/E3_vias_02/saida.txt
+python3 simulador.py --traco docs/experimentos/E3_dois_vetores.txt --capacidade 256 --bloco 16 --vias 4 --escrita WB > resultados/experimentos/E3_vias_04/saida.txt
+python3 simulador.py --traco docs/experimentos/E3_dois_vetores.txt --capacidade 256 --bloco 16 --vias 16 --escrita WB > resultados/experimentos/E3_vias_16/saida.txt
+python3 simulador.py --traco resultados/experimentos/tracos/E3_dois_vetores_128.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/E3_vias_01_modificado/saida.txt
+# E4
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/E4_vias_01/saida.txt
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/E4_vias_02/saida.txt
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 16 --vias 4 --escrita WB > resultados/experimentos/E4_vias_04/saida.txt
+python3 simulador.py --traco docs/experimentos/E1_varredura.txt --capacidade 256 --bloco 16 --vias 16 --escrita WB > resultados/experimentos/E4_vias_16/saida.txt
+# E5
+python3 simulador.py --traco docs/experimentos/E5_laco_80.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/E5_laco_80_vias_01/saida.txt
+python3 simulador.py --traco docs/experimentos/E5_laco_80.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/E5_laco_80_vias_02/saida.txt
+python3 simulador.py --traco docs/experimentos/E5_laco_80.txt --capacidade 256 --bloco 16 --vias 4 --escrita WB > resultados/experimentos/E5_laco_80_vias_04/saida.txt
+python3 simulador.py --traco docs/experimentos/E5_laco_80.txt --capacidade 256 --bloco 16 --vias 16 --escrita WB > resultados/experimentos/E5_laco_80_vias_16/saida.txt
+python3 simulador.py --traco docs/experimentos/E5_laco_60.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/E5_laco_60_vias_01/saida.txt
+python3 simulador.py --traco docs/experimentos/E5_laco_60.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/E5_laco_60_vias_02/saida.txt
+python3 simulador.py --traco docs/experimentos/E5_laco_60.txt --capacidade 256 --bloco 16 --vias 4 --escrita WB > resultados/experimentos/E5_laco_60_vias_04/saida.txt
+python3 simulador.py --traco docs/experimentos/E5_laco_60.txt --capacidade 256 --bloco 16 --vias 16 --escrita WB > resultados/experimentos/E5_laco_60_vias_16/saida.txt
+# E6
+python3 simulador.py --traco docs/experimentos/E6_acumulador.txt --capacidade 256 --bloco 16 --vias 2 --escrita WT > resultados/experimentos/E6_acumulador_WT/saida.txt
+python3 simulador.py --traco docs/experimentos/E6_acumulador.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/E6_acumulador_WB/saida.txt
+python3 simulador.py --traco docs/experimentos/E6_copia.txt --capacidade 256 --bloco 16 --vias 2 --escrita WT > resultados/experimentos/E6_copia_WT/saida.txt
+python3 simulador.py --traco docs/experimentos/E6_copia.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/E6_copia_WB/saida.txt
+python3 simulador.py --traco docs/experimentos/E6_esparsa.txt --capacidade 256 --bloco 16 --vias 2 --escrita WT > resultados/experimentos/E6_esparsa_WT/saida.txt
+python3 simulador.py --traco docs/experimentos/E6_esparsa.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/E6_esparsa_WB/saida.txt
+# DESAFIO
+python3 simulador.py --traco docs/desafio/traco_desafio.txt --capacidade 256 --bloco 16 --vias 1 --escrita WB > resultados/experimentos/DESAFIO_vias_01/saida.txt
+python3 simulador.py --traco docs/desafio/traco_desafio.txt --capacidade 256 --bloco 16 --vias 2 --escrita WB > resultados/experimentos/DESAFIO_vias_02/saida.txt
+python3 simulador.py --traco docs/desafio/traco_desafio.txt --capacidade 256 --bloco 16 --vias 4 --escrita WB > resultados/experimentos/DESAFIO_vias_04/saida.txt
+```
+
+**Tabelas, relatório e conferências.**
+
+```sh
+python3 tabelas.py            # resultados/tabelas/tabelas.md
+python3 montar_relatorio.py   # docs/relatorio/relatorio.md
+python3 verificar_desafio.py  # três condições do desafio
+python3 -m unittest discover  # contrato, semântica, calibração e ferramentas
+python3 auditar.py            # tudo acima num clone limpo, comparado com o repositório
+```

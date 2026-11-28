@@ -6,6 +6,8 @@ numero de vias e politica de escrita escolhidos na linha de comando.
 
 Autores:
   - Murilo Dressel Obregão
+  - Pedro L. Pereira
+  - Paulo Torres
 """
 
 import argparse

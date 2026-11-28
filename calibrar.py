@@ -3,6 +3,8 @@
 
 Autores:
   - Murilo Dressel Obregão
+  - Pedro L. Pereira
+  - Paulo Torres
 """
 
 import difflib
