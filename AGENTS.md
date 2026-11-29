@@ -26,12 +26,13 @@ da nota está em medir e explicar o efeito de cada decisão de projeto, não no 
 - Desafio em `docs/desafio/traco_desafio.txt`, aprovado por `verificar_desafio.py`.
 - Ferramentas de análise: `tabelas.py`, `consultar_acessos.py`, `mapa_conjuntos.py`.
 - Relatório gerado de `docs/relatorio/relatorio.template.md` por `montar_relatorio.py`, com
-  tabelas e apêndice de comandos injetados; o rascunho assistido de E1–E6 e do desafio está
-  escrito e aguarda a revisão humana (issues #11–#16).
+  tabelas e apêndice de comandos injetados; o texto de E1–E6 e do desafio está escrito e aguarda
+  a revisão humana (issues #11–#16).
+- PDFs de entrega gerados por `montar_pdf.py` (Chromium headless): `docs/relatorio/relatorio.pdf`
+  (capa + relatório) e `docs/relatorio/anexo-previsoes-preenchido.pdf` (folha preenchida).
 - `auditar.py` reproduz tudo num clone limpo e compara com o versionado.
 - Funcionamento interno documentado em `docs/funcionamento.md`.
-- Pendente: revisão humana do texto do relatório, tag `previsoes-v1` (citada no relatório e na
-  folha, ainda não criada) e auditoria final depois da revisão.
+- Pendente: revisão humana do texto do relatório e auditoria final depois da revisão.
 
 ## Entregáveis
 

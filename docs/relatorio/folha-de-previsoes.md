@@ -4,7 +4,7 @@
 **Professor:** Thiago Felski Pereira, M.Sc.
 **Integrantes:** Murilo Obregão, Pedro L. Pereira, Paulo Torres
 **Data de preenchimento:** 28/11/2026
-**Versão:** 1 — congelada antes de qualquer execução de experimento (tag `previsoes-v1`)
+**Versão:** 1 — congelada antes de qualquer execução de experimento (commit `4c02be0`)
 
 > **Declaração.** Esta folha foi preenchida a partir do enunciado (`docs/ATIVIDADE.pdf`) e da
 > descrição dos traços, sem executar nenhum traço de experimento. Nenhum número medido do
@@ -128,5 +128,5 @@ seguida: 0% de acerto. Com 4 vias, os quatro blocos cabem: 4 compulsórias e 36 
 
 ## Registro de versão
 
-- Versão 1 — 28/11/2026 — tag `previsoes-v1`.
+- Versão 1 — 28/11/2026 — commit `4c02be0`.
 - Esta folha foi versionada antes da primeira execução dos experimentos.

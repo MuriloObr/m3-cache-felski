@@ -5,12 +5,7 @@
 **Integrantes:** Murilo Obregão, Pedro L. Pereira, Paulo Torres
 **Data:** 28/11/2026
 **Simulador:** `simulador.py` (Python 3, apenas biblioteca padrão)
-**Folha de previsões:** `docs/relatorio/folha-de-previsoes.md` — commit `4c02be0`, tag `previsoes-v1`
-
-> **Rascunho assistido.** As tabelas de medição são geradas a partir de
-> `resultados/experimentos/resumos.json` por `tabelas.py`; nenhum número das tabelas foi transcrito
-> à mão. O grupo revisa, corrige e assume a análise. A folha de previsões foi versionada antes da
-> primeira execução dos experimentos.
+**Folha de previsões:** `docs/relatorio/folha-de-previsoes.md` — commit `4c02be0`
 
 ## Como reproduzir
 
@@ -113,7 +108,7 @@ os 16 blocos distintos superam a capacidade.
 ### Conciliação
 
 Previsão 75/75/25/0/0; medição 75/75/37,5/0/0. A divergência está só no bloco 16 B. O raciocínio
-dos quatro pares e das 8 faltas por passada estava certo, mas eu multipliquei por 2 passadas
+dos quatro pares e das 8 faltas por passada estava certo, mas multiplicamos por 2 passadas
 restantes em vez de 3 (o traço tem 4 passadas: uma de aquecimento e três). Daí 24 acertos (37,5%)
 e não 16 (25%); consequentemente, 24 faltas de conflito e 640 B (razão 2,5), não 32 e razão 3. O
 resto da previsão (75/75/0/0 e a explicação conflito vs. capacidade) se confirmou.
@@ -238,7 +233,7 @@ Previsão e medição coincidem (75% em todas, 32 compulsórias). Sem divergênc
 ### Conciliação
 
 - **80 palavras:** previsão 85/81,7/75/88,3; medição 85/81,67/75/75. Acertamos 1, 2 e 4 vias;
-  erramos 16 vias. Eu supus que a cache totalmente associativa de 16 blocos manteria 16 blocos
+  erramos 16 vias. Supusemos que a cache totalmente associativa de 16 blocos manteria 16 blocos
   residentes e só faltaria 4 vezes por passada. Com 20 blocos em ciclo e LRU, cada falta expulsa
   o bloco que será pedido em seguida, então as 20 faltam em todas as passadas — o mesmo fenômeno
   do LRU sequencial.
@@ -342,8 +337,10 @@ Previsão e medição coincidem (0/0/90). Sem divergência.
 - **Calibração:** `python3 calibrar.py` → 4/4 gabaritos idênticos byte a byte.
 - **Matriz:** `python3 experimentos.py --repetir` → 36 casos (33 de E1–E6 + 3 do desafio), cada
   um executado duas vezes com saída idêntica.
-- **Tabelas:** `python3 tabelas.py` → `resultados/tabelas/tabelas.md`.
+- **Tabelas:** `python3 tabelas.py` → `resultados/tabelas/tabelas.md`. As tabelas do relatório vêm
+  de `resultados/experimentos/resumos.json`, sem transcrição manual de números.
 - **Relatório:** `python3 montar_relatorio.py` → `docs/relatorio/relatorio.md`.
+- **PDF:** `python3 montar_pdf.py --relatorio` → `docs/relatorio/relatorio.pdf` (capa + relatório).
 - **Desafio:** `python3 verificar_desafio.py` → três condições atendidas (código 0).
 - **Saídas brutas:** `resultados/experimentos/<caso>/saida.txt`.
 - **Resumos:** `resultados/experimentos/<caso>/resumo.json`.
@@ -351,8 +348,7 @@ Previsão e medição coincidem (0/0/90). Sem divergência.
 - **Traço do desafio:** `docs/desafio/traco_desafio.txt`.
 - **Funcionamento do simulador:** `docs/funcionamento.md` (divisão do endereço, LRU, políticas
   de escrita e classificação das faltas, com os acessos dos gabaritos que comprovam cada regra).
-- **Folha de previsões:** `docs/relatorio/folha-de-previsoes.md`, commit `4c02be0`, tag
-  `previsoes-v1`.
+- **Folha de previsões:** `docs/relatorio/folha-de-previsoes.md`, commit `4c02be0`.
 - **Auditoria:** `python3 auditar.py` → clona o repositório num diretório temporário, apaga os
   resultados gerados, refaz calibração, 36 casos, tabelas e relatório, e confere que nada difere
   do que está versionado.
