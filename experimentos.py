@@ -120,6 +120,19 @@ def gerar_traco_e3_modificado():
 
 
 def verificar_folha_versionada():
+    topo = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=RAIZ,
+        capture_output=True,
+        text=True,
+    )
+    if topo.returncode != 0 or Path(topo.stdout.strip()).resolve() != RAIZ:
+        print(
+            "AVISO: fora de um repositorio git; checagem da folha de "
+            "previsoes ignorada.",
+            file=sys.stderr,
+        )
+        return
     resultado = subprocess.run(
         ["git", "log", "--oneline", "--", str(FOLHA.relative_to(RAIZ))],
         cwd=RAIZ,
